@@ -1,0 +1,37 @@
+# Import an existing RAM share without changing it.
+#
+# - externalName is the share ARN; the ResourceShare is observed, not created.
+# - name is the share's name as it is in AWS.
+# - forProvider.tags replaces the default tags (Name, hops.ops.com.ai/*) with
+#   the tags the share has today, so nothing changes if you later widen
+#   managementPolicies.
+# - Associations need no external name: list the resource ARNs and principals
+#   the share already has.
+apiVersion: aws.hops.ops.com.ai/v1alpha1
+kind: RAMShare
+metadata:
+  name: legacy-ipam-share
+  namespace: crossplane-system
+spec:
+  managementPolicies: ["Observe"]
+  externalName: arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f
+
+  region: us-east-1
+  name: "Network: shared IPAM pools"
+  allowExternalPrincipals: false
+
+  forProvider:
+    tags:
+      Owner: network-team
+
+  resources:
+    - name: ipv4-us-east-1
+      arn: arn:aws:ec2::123456789012:ipam-pool/ipam-pool-0abc123def456789a
+
+  principals:
+    - name: entire-org
+      type: organization
+      arn: arn:aws:organizations::123456789012:organization/o-abc123def4
+    - name: sandbox
+      type: account
+      id: "999999999999"

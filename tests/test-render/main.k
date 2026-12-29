@@ -400,6 +400,130 @@ _items = [
         }
     }
 
+    # =========================================================================
+    # Test: Import an existing share (Observe-only)
+    # =========================================================================
+    # When: externalName is the share ARN, managementPolicies is ["Observe"],
+    #       name is the live share name and forProvider.tags the live tags
+    # Then: ResourceShare carries the external-name annotation, the literal
+    #       name and the overriding tags; associations are Observe-only and
+    #       reference the share (no external name of their own)
+    metav1alpha1.CompositionTest{
+        metadata.name = "import-existing-share"
+        spec = {
+            compositionPath = "apis/ramshares/composition.yaml"
+            xrdPath = "apis/ramshares/definition.yaml"
+            timeoutSeconds = 120
+            validate = True
+            xr = {
+                apiVersion = "aws.hops.ops.com.ai/v1alpha1"
+                kind = "RAMShare"
+                metadata.name = "test-import"
+                spec = {
+                    managementPolicies = ["Observe"]
+                    externalName = "arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f"
+                    region = "us-east-1"
+                    name = "Network: shared IPAM pools"
+                    forProvider = {tags = {Owner = "network-team"}}
+                    resources = [{name = "pool-1", arn = "arn:aws:ec2::123456789012:ipam-pool/pool-1"}]
+                    principals = [{type = "account", name = "acct", id = "999999999999"}]
+                }
+            }
+            observedResources = [
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "ResourceShare"
+                    metadata = {
+                        name = "test-import"
+                        annotations = {"crossplane.io/composition-resource-name" = "resource-share"}
+                    }
+                    status = {
+                        conditions = [{type = "Ready", status = "True"}]
+                        atProvider = {
+                            arn = "arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f"
+                            id = "arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f"
+                        }
+                    }
+                }
+            ]
+            assertResources = [
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "ResourceShare"
+                    metadata = {
+                        name = "test-import"
+                        annotations = {
+                            "crossplane.io/external-name" = "arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f"
+                        }
+                    }
+                    spec = {
+                        managementPolicies = ["Observe"]
+                        forProvider = {
+                            name = "Network: shared IPAM pools"
+                            tags = {Owner = "network-team"}
+                        }
+                    }
+                }
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "ResourceAssociation"
+                    metadata.name = "test-import-pool-1"
+                    spec = {
+                        managementPolicies = ["Observe"]
+                        forProvider = {
+                            resourceArn = "arn:aws:ec2::123456789012:ipam-pool/pool-1"
+                            resourceShareArnRef.name = "test-import"
+                        }
+                    }
+                }
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "PrincipalAssociation"
+                    metadata.name = "test-import-acct"
+                    spec = {
+                        managementPolicies = ["Observe"]
+                        forProvider = {
+                            principal = "999999999999"
+                            resourceShareArnRef.name = "test-import"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+
+    # =========================================================================
+    # Test: Share name is written as a string whatever it contains
+    # =========================================================================
+    # When: name contains ": " and "#" (legal in a RAM share name, special in YAML)
+    # Then: ResourceShare renders with that exact name
+    metav1alpha1.CompositionTest{
+        metadata.name = "share-name-with-colon-renders"
+        spec = {
+            compositionPath = "apis/ramshares/composition.yaml"
+            xrdPath = "apis/ramshares/definition.yaml"
+            timeoutSeconds = 120
+            validate = True
+            xr = {
+                apiVersion = "aws.hops.ops.com.ai/v1alpha1"
+                kind = "RAMShare"
+                metadata.name = "test-colon"
+                spec = {
+                    region = "us-east-1"
+                    name = "team: data #1"
+                }
+            }
+            assertResources = [
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "ResourceShare"
+                    metadata.name = "test-colon"
+                    spec.forProvider.name = "team: data #1"
+                }
+            ]
+        }
+    }
+
 ]
 
 items = _items

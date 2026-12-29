@@ -63,6 +63,15 @@ spec:
               name:
                 type: string
                 description: Name of the RAM resource share in AWS.
+              externalName:
+                type: string
+                description: |
+                  ARN of an existing RAM resource share to import
+                  (arn:aws:ram:<region>:<account-id>:resource-share/<id>).
+                  Leave empty to create a new share. Resource and principal
+                  associations need no external name: the provider identifies
+                  them by share ARN plus resource ARN or principal, so existing
+                  associations are adopted as they are.
               allowExternalPrincipals:
                 type: boolean
                 description: |

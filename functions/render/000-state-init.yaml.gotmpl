@@ -30,6 +30,7 @@
   "xrName" $name
   "region" $spec.region
   "name" $spec.name
+  "externalName" ($spec.externalName | default "")
   "allowExternalPrincipals" ($spec.allowExternalPrincipals | default false)
   "permissionArns" ($spec.permissionArns | default list)
   "managementPolicies" ($spec.managementPolicies | default (list "*"))

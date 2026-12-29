@@ -15,12 +15,15 @@ metadata:
   name: {{ $rs.xrName }}
   annotations:
     {{ setResourceNameAnnotation "resource-share" }}
+    {{- if $rs.share.externalName }}
+    crossplane.io/external-name: {{ $rs.share.externalName | toJson }}
+    {{- end }}
   labels: {{ $rs.labels | toJson }}
 spec:
   managementPolicies: {{ toJson $rs.managementPolicies }}
   forProvider:
     region: {{ $rs.region }}
-    name: {{ $rs.name }}
+    name: {{ $rs.name | toJson }}
     allowExternalPrincipals: {{ $rs.allowExternalPrincipals }}
     {{- if gt (len $rs.permissionArns) 0 }}
     permissionArns: {{ toJson $rs.permissionArns }}

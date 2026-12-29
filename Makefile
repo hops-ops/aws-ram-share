@@ -16,7 +16,9 @@ EXAMPLES := \
 	examples/ramshares/minimal.yaml::examples/test/mocks/observed-resources/minimal-ready/ \
 	examples/ramshares/ipam-pools.yaml:: \
 	examples/ramshares/transit-gateway.yaml:: \
-	examples/ramshares/private-ca.yaml::
+	examples/ramshares/private-ca.yaml:: \
+	examples/ramshares/import-existing.yaml:: \
+	examples/ramshares/import-existing.yaml::examples/test/mocks/observed-resources/import-existing/
 
 clean:
 	rm -rf _output

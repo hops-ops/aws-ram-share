@@ -1,0 +1,23 @@
+apiVersion: ram.aws.m.upbound.io/v1beta1
+kind: ResourceShare
+metadata:
+  name: legacy-ipam-share
+  namespace: crossplane-system
+  annotations:
+    crossplane.io/composition-resource-name: resource-share
+    gotemplating.fn.crossplane.io/composition-resource-name: resource-share
+    crossplane.io/external-name: arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f
+status:
+  atProvider:
+    arn: arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f
+    id: arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f
+    name: "Network: shared IPAM pools"
+    allowExternalPrincipals: false
+    region: us-east-1
+    tags:
+      Owner: network-team
+  conditions:
+  - type: Ready
+    status: "True"
+    reason: Available
+    lastTransitionTime: "2024-01-01T00:00:00Z"
