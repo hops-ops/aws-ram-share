@@ -76,7 +76,7 @@
 
   # Compute principal value based on type
   {{- $principalValue := "" }}
-  {{- if eq $prin.type "account" }}
+  {{- if or (eq $prin.type "account") (eq $prin.type "service") }}
     {{- $principalValue = $prin.id }}
   {{- else }}
     {{- $principalValue = $prin.arn }}

@@ -160,6 +160,29 @@ spec:
 | `ResourceAssociation` | None. The provider identifies it as `<share ARN>,<resource ARN>` from the spec |
 | `PrincipalAssociation` | None. The provider identifies it as `<share ARN>,<principal>` from the spec |
 
+A share can have any of these principals; `type` says which field holds it:
+
+| `type` | Field | What it holds |
+|--------|-------|---------------|
+| `account` | `id` | The account ID |
+| `organization`, `organizationalUnit` | `arn` | The Organizations ARN |
+| `iamRole`, `iamUser` | `arn` | The IAM ARN |
+| `service` | `id` | The service principal, such as `pca-connector-ad.amazonaws.com` |
+
+```yaml
+  principals:
+    - name: cert-issuer
+      type: iamRole
+      arn: arn:aws:iam::999999999999:role/cert-issuer
+    - name: pca-connector-ad
+      type: service
+      id: pca-connector-ad.amazonaws.com
+```
+
+An importer such as `hops scan` should write one entry per associated entity,
+exactly as `aws ram get-resource-share-associations` reports it
+(`associatedEntity`): the provider looks the association up by that text.
+
 Associations are found by what they connect, so listing a resource or
 principal the share already has adopts that association, and listing one it
 does not have fails under `Observe` (and creates it under `*`).
@@ -212,7 +235,7 @@ RAM supports 60+ resource types including:
 
 - `ResourceShare` - The RAM share itself
 - `ResourceAssociation` - One per resource ARN being shared
-- `PrincipalAssociation` - One per principal (account, OU, or organization)
+- `PrincipalAssociation` - One per principal (account, OU, organization, IAM role or user, or service)
 
 ## Development
 

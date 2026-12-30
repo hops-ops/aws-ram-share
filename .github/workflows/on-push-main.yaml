@@ -32,7 +32,8 @@ jobs:
           { "example": "examples/ramshares/transit-gateway.yaml" },
           { "example": "examples/ramshares/private-ca.yaml" },
           { "example": "examples/ramshares/import-existing.yaml" },
-          { "example": "examples/ramshares/import-existing.yaml", "observed_resources": "examples/test/mocks/observed-resources/import-existing/" }
+          { "example": "examples/ramshares/import-existing.yaml", "observed_resources": "examples/test/mocks/observed-resources/import-existing/" },
+          { "example": "examples/ramshares/import-principals.yaml", "observed_resources": "examples/test/mocks/observed-resources/import-principals/" }
         ]
       api_path: apis/ramshares
       error_on_missing_schemas: true

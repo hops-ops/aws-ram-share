@@ -103,7 +103,7 @@ spec:
                         Defaults to a hash of the ARN if not provided.
               principals:
                 type: array
-                description: Principals (accounts, OUs, organization) to share with.
+                description: Principals (accounts, OUs, organization, IAM roles and users, services) to share with.
                 items:
                   type: object
                   description: A principal to share resources with.
@@ -117,16 +117,20 @@ spec:
                       - organization
                       - organizationalUnit
                       - account
+                      - iamRole
+                      - iamUser
+                      - service
                     arn:
                       type: string
                       description: |
-                        ARN of the principal (organization or OU).
-                        Required for organization and organizationalUnit types.
+                        ARN of the principal (organization, OU, IAM role or IAM user).
+                        Required for every type but account and service.
                     id:
                       type: string
                       description: |
-                        AWS account ID.
-                        Required for account type principals.
+                        AWS account ID, or the name of a service principal
+                        (e.g., pca-connector-ad.amazonaws.com).
+                        Required for account and service type principals.
                     name:
                       type: string
                       description: |

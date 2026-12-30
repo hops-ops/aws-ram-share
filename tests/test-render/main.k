@@ -524,6 +524,79 @@ _items = [
         }
     }
 
+    # ==========================================================================
+    # Test: IAM roles, IAM users and services as principals
+    # ==========================================================================
+    # When: Principals of type iamRole and iamUser (arn) and service (id)
+    # Then: Each association has that value as its principal, as written
+    metav1alpha1.CompositionTest{
+        metadata.name = "ram-iam-and-service-principals"
+        spec = {
+            compositionPath = "apis/ramshares/composition.yaml"
+            xrdPath = "apis/ramshares/definition.yaml"
+            timeoutSeconds = 120
+            validate = True
+            xr = {
+                apiVersion = "aws.hops.ops.com.ai/v1alpha1"
+                kind = "RAMShare"
+                metadata.name = "test-principals"
+                spec = {
+                    region = "us-east-1"
+                    name = "test-principals"
+                    managementPolicies = ["Observe"]
+                    principals = [
+                        {name = "issuer", type = "iamRole", arn = "arn:aws:iam::999999999999:role/pki/cert-issuer"}
+                        {name = "alice", type = "iamUser", arn = "arn:aws:iam::999999999999:user/alice@example.com"}
+                        {name = "connector", type = "service", id = "pca-connector-ad.amazonaws.com"}
+                    ]
+                }
+            }
+            observedResources = [
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "ResourceShare"
+                    metadata = {
+                        name = "test-principals"
+                        annotations = {"crossplane.io/composition-resource-name" = "resource-share"}
+                    }
+                    status = {
+                        conditions = [{type = "Ready", status = "True"}]
+                        atProvider.arn = "arn:aws:ram:us-east-1:123456789012:resource-share/abc-123"
+                    }
+                }
+            ]
+            assertResources = [
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "PrincipalAssociation"
+                    metadata = {
+                        name = "test-principals-issuer"
+                        labels = {"hops.ops.com.ai/principal-type" = "iamRole"}
+                    }
+                    spec = {
+                        managementPolicies = ["Observe"]
+                        forProvider.principal = "arn:aws:iam::999999999999:role/pki/cert-issuer"
+                    }
+                }
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "PrincipalAssociation"
+                    metadata.name = "test-principals-alice"
+                    spec.forProvider.principal = "arn:aws:iam::999999999999:user/alice@example.com"
+                }
+                {
+                    apiVersion = "ram.aws.m.upbound.io/v1beta1"
+                    kind = "PrincipalAssociation"
+                    metadata = {
+                        name = "test-principals-connector"
+                        labels = {"hops.ops.com.ai/principal-type" = "service"}
+                    }
+                    spec.forProvider.principal = "pca-connector-ad.amazonaws.com"
+                }
+            ]
+        }
+    }
+
 ]
 
 items = _items
