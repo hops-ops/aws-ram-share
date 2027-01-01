@@ -1,0 +1,21 @@
+apiVersion: ram.aws.m.upbound.io/v1beta1
+kind: ResourceShare
+metadata:
+  name: private-ca
+  namespace: crossplane-system
+  annotations:
+    crossplane.io/composition-resource-name: resource-share
+    gotemplating.fn.crossplane.io/composition-resource-name: resource-share
+    crossplane.io/external-name: arn:aws:ram:us-east-1:123456789012:resource-share/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+status:
+  atProvider:
+    arn: arn:aws:ram:us-east-1:123456789012:resource-share/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+    id: arn:aws:ram:us-east-1:123456789012:resource-share/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+    name: Private CA
+    allowExternalPrincipals: false
+    region: us-east-1
+  conditions:
+  - type: Ready
+    status: "True"
+    reason: Available
+    lastTransitionTime: "2024-01-01T00:00:00Z"

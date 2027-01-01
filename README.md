@@ -125,6 +125,72 @@ spec:
       arn: arn:aws:organizations::111111111111:organization/o-abc123def4
 ```
 
+### Import Existing
+
+Bring a share that already exists under Crossplane without changing it:
+
+```yaml
+apiVersion: aws.hops.ops.com.ai/v1alpha1
+kind: RAMShare
+metadata:
+  name: legacy-ipam-share
+spec:
+  managementPolicies: ["Observe"]   # observe only; widen later to manage
+  externalName: arn:aws:ram:us-east-1:123456789012:resource-share/7ab73972-b505-7e2a-911a-1b0e6a4c5d3f
+  region: us-east-1
+  name: "Network: shared IPAM pools"   # the share's name in AWS
+
+  forProvider:
+    tags:                 # replaces the default tags with the live ones
+      Owner: network-team
+
+  resources:
+    - name: ipv4-us-east-1
+      arn: arn:aws:ec2::123456789012:ipam-pool/ipam-pool-0abc123def456789a
+
+  principals:
+    - name: entire-org
+      type: organization
+      arn: arn:aws:organizations::123456789012:organization/o-abc123def4
+```
+
+| Resource | External name |
+|----------|---------------|
+| `ResourceShare` | `spec.externalName`: the share ARN |
+| `ResourceAssociation` | None. The provider identifies it as `<share ARN>,<resource ARN>` from the spec |
+| `PrincipalAssociation` | None. The provider identifies it as `<share ARN>,<principal>` from the spec |
+
+A share can have any of these principals; `type` says which field holds it:
+
+| `type` | Field | What it holds |
+|--------|-------|---------------|
+| `account` | `id` | The account ID |
+| `organization`, `organizationalUnit` | `arn` | The Organizations ARN |
+| `iamRole`, `iamUser` | `arn` | The IAM ARN |
+| `service` | `id` | The service principal, such as `pca-connector-ad.amazonaws.com` |
+
+```yaml
+  principals:
+    - name: cert-issuer
+      type: iamRole
+      arn: arn:aws:iam::999999999999:role/cert-issuer
+    - name: pca-connector-ad
+      type: service
+      id: pca-connector-ad.amazonaws.com
+```
+
+An importer such as `hops scan` should write one entry per associated entity,
+exactly as `aws ram get-resource-share-associations` reports it
+(`associatedEntity`): the provider looks the association up by that text.
+
+Associations are found by what they connect, so listing a resource or
+principal the share already has adopts that association, and listing one it
+does not have fails under `Observe` (and creates it under `*`).
+
+By default the share is tagged `Name` plus `hops.ops.com.ai/managed` and
+`hops.ops.com.ai/ramshare`. `forProvider.tags` replaces that whole set; use it
+when the tags must stay exactly as they are.
+
 ## Using RAMShare
 
 The RAMShare XRD outputs status that can be used for monitoring:
@@ -169,7 +235,7 @@ RAM supports 60+ resource types including:
 
 - `ResourceShare` - The RAM share itself
 - `ResourceAssociation` - One per resource ARN being shared
-- `PrincipalAssociation` - One per principal (account, OU, or organization)
+- `PrincipalAssociation` - One per principal (account, OU, organization, IAM role or user, or service)
 
 ## Development
 

@@ -1,0 +1,35 @@
+# Import a RAM share that is shared with IAM identities and a service (observe only).
+#
+# An IAM role or user is given by arn, a service by the name of its service
+# principal in id. As for any other principal, the association needs no external
+# name: it is found by the share and the principal.
+apiVersion: aws.hops.ops.com.ai/v1alpha1
+kind: RAMShare
+metadata:
+  name: private-ca
+  namespace: crossplane-system
+spec:
+  managementPolicies: ["Observe"]
+  externalName: arn:aws:ram:us-east-1:123456789012:resource-share/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+
+  region: us-east-1
+  name: "Private CA"
+  allowExternalPrincipals: false
+
+  forProvider:
+    tags: {}
+
+  resources:
+    - name: root-ca
+      arn: arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/0f1e2d3c-4b5a-4978-8a6b-5c4d3e2f1a0b
+
+  principals:
+    - name: cert-issuer
+      type: iamRole
+      arn: arn:aws:iam::999999999999:role/pki/cert-issuer
+    - name: alice
+      type: iamUser
+      arn: arn:aws:iam::999999999999:user/alice
+    - name: pca-connector-ad
+      type: service
+      id: pca-connector-ad.amazonaws.com
